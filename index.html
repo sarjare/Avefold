@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe8">
+  <title>Shreya Sarjare — Personal Profile</title>
+  <script>
+    // Set the theme before painting the page.
+    let initialTheme;
+    try { initialTheme = localStorage.getItem('profile-theme'); } catch {}
+    if (initialTheme !== 'light' && initialTheme !== 'dark') {
+      initialTheme = 'light';
+    }
+    document.documentElement.dataset.theme = initialTheme;
+  </script>
+  <style>
+    /* Theme tokens */
+    :root {
+      color-scheme: light;
+      --page: #f3efe8;
+      --ink: #27283d;
+      --muted: #595b70;
+      --surface: #fffcf6;
+      --line: #dcd7d0;
+      --panel: #e4ddfa;
+      --panel-ink: #443b70;
+      --soft: #f0ebfa;
+      --accent: #6550a4;
+      --chip: #f7f0ff;
+      --chip-blue: #d4e5f8;
+      --chip-peach: #f5e3d5;
+      --chip-ink: #40335e;
+      --selected: #59418f;
+      --selected-ink: #fff8ff;
+      --shadow: 0 28px 70px #40385224, 0 4px 12px #4038520c;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #191822;
+      --ink: #f4efff;
+      --muted: #c0b9d3;
+      --surface: #262431;
+      --line: #444052;
+      --panel: #373047;
+      --panel-ink: #e1d5ff;
+      --soft: #34304d;
+      --accent: #c8b4ff;
+      --chip: #46395f;
+      --chip-blue: #30455e;
+      --chip-peach: #50403e;
+      --chip-ink: #f1eaff;
+      --selected: #c6b1fa;
+      --selected-ink: #251b39;
+      --shadow: 0 28px 70px #0005, 0 4px 12px #0003;
+    }
+    * { box-sizing: border-box; }
+    /* Page and card */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 4vw, 56px);
+      color: var(--ink);
+      background-color: var(--page);
+      background-image: radial-gradient(ellipse at 12% 15%, #c3b3f04d, transparent 43%),
+        radial-gradient(ellipse at 90% 85%, #a8c6e849, transparent 42%),
+        radial-gradient(var(--line) 0.8px, transparent 0.8px);
+      background-size: auto, auto, 22px 22px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      transition: background-color .35s ease, color .35s ease;
+    }
+    .identity {
+      width: min(100%, 1000px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform: perspective(1200px) translateY(var(--lift, 0px)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform .3s ease-out, box-shadow .3s ease, background-color .35s ease, border-color .35s ease;
+      animation: arrive .65s cubic-bezier(.2,.7,.2,1) both;
+    }
+    @keyframes arrive {
+      from { opacity: 0; translate: 0 14px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .identity:hover {
+        --lift: -5px;
+        box-shadow: 0 34px 75px #40385230, 0 8px 20px #40385216;
+      }
+      [data-theme="dark"] .identity:hover { box-shadow: 0 34px 75px #0007, 0 8px 20px #0004; }
+    }
+    .topbar, .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 26px;
+    }
+    .topbar { border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 33px;
+      height: 33px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .micro {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 7px 11px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 40px;
+      transition: background-color .3s ease, border-color .3s ease, transform .2s ease;
+    }
+    .theme-toggle:active { transform: scale(.96); }
+    .theme-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .switch {
+      width: 32px;
+      height: 18px;
+      padding: 2px;
+      border-radius: 20px;
+      background: #a99ad7;
+      display: flex;
+      align-items: center;
+    }
+    .switch::after {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px #33265540;
+      transition: transform .2s ease;
+    }
+    [data-theme="dark"] .switch::after { transform: translateX(14px); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+      padding: clamp(24px, 4vw, 48px);
+    }
+    .location {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 550;
+    }
+    .location svg { color: var(--accent); flex: none; }
+    h1 {
+      margin: 16px 0 9px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 6.7vw, 88px);
+      font-weight: 400;
+      line-height: .94;
+      letter-spacing: -.065em;
+    }
+    h1 span { display: block; font-style: italic; color: var(--accent); }
+    .role {
+      margin: 16px 0 0;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 650;
+      letter-spacing: -.035em;
+    }
+    .intro {
+      max-width: 420px;
+      margin: 12px 0 22px;
+      color: var(--muted);
+      font-size: clamp(15px, 1.7vw, 18px);
+      line-height: 1.5;
+    }
+    .experience {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      border-radius: 16px;
+      box-shadow: 0 5px 12px #4038520b;
+    }
+    .briefcase {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .experience .micro { color: var(--accent); font-size: 9px; }
+    .experience p { margin: 3px 0 0; font-size: 13px; line-height: 1.4; font-weight: 600; }
+    .art {
+      position: relative;
+      isolation: isolate;
+      min-width: 0;
+      border: 1px solid #9c8ac85e;
+      border-radius: 22px;
+      background: var(--panel);
+      color: var(--panel-ink);
+      overflow: hidden;
+      box-shadow: 0 12px 25px #51447d20, inset 0 1px 0 #ffffff65;
+    }
+    .art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(ellipse at 27% 20%, #ffffff70, transparent 55%),
+        radial-gradient(ellipse at 90% 90%, #8cb8e95c, transparent 55%),
+        repeating-linear-gradient(0deg, transparent 0 23px, #7465a313 24px 25px),
+        repeating-linear-gradient(90deg, transparent 0 23px, #7465a313 24px 25px);
+    }
+    [data-theme="dark"] .art::before {
+      background: radial-gradient(ellipse at 25% 15%, #9e83da30, transparent 55%),
+        radial-gradient(ellipse at 90% 90%, #688fc333, transparent 55%),
+        repeating-linear-gradient(0deg, transparent 0 23px, #c8b4ff12 24px 25px),
+        repeating-linear-gradient(90deg, transparent 0 23px, #c8b4ff12 24px 25px);
+    }
+    .experience, .art, .briefcase, .brand-mark {
+      transition: background-color .35s ease, color .35s ease, border-color .35s ease;
+    }
+    .art-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 17px;
+    }
+    .art-top .micro { font-size: 9px; }
+    .art-symbol {
+      font-size: 18px;
+      line-height: 1;
+      animation: twinkle 6s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: rotate(0); opacity: .75; }
+      50% { transform: rotate(18deg); opacity: 1; }
+    }
+    @keyframes float-note {
+      0%, 100% { transform: translateY(0) rotate(-7deg); }
+      50% { transform: translateY(-4px) rotate(-5deg); }
+    }
+    .artwork { position: relative; }
+    .sculpture {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: -8px 0;
+      transform: translate(var(--shift-x, 0px), var(--shift-y, 0px));
+      transition: transform .35s ease-out;
+    }
+    .orbit-note {
+      position: absolute;
+      right: 9%;
+      bottom: 13%;
+      padding: 5px 8px;
+      border: 1px solid #ffffffa0;
+      border-radius: 8px;
+      background: #fff8ecdf;
+      color: #504375;
+      font: 600 10px ui-monospace, Consolas, monospace;
+      box-shadow: 0 4px 9px #51447d24;
+      transform: rotate(-7deg);
+      pointer-events: none;
+      animation: float-note 5s ease-in-out infinite;
+    }
+    /* Selectable skills */
+    .skills {
+      padding: 0 16px 16px;
+    }
+    .skills h2 { margin: 0 0 8px; }
+    .skill-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .skill-chip {
+      position: relative;
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px 10px 5px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--chip-bg, var(--chip));
+      color: var(--chip-ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 6px #51447d14;
+      cursor: pointer;
+      transition: transform .2s ease, background-color .25s ease, color .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .skill-list li:nth-child(2) { --chip-bg: var(--chip-blue); }
+    .skill-list li:nth-child(3) { --chip-bg: var(--chip-peach); }
+    .skill-chip::after {
+      content: "";
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .35;
+      transform: translateY(-50%);
+    }
+    .skill-list .skill-chip[aria-pressed="true"] {
+      background: var(--selected);
+      color: var(--selected-ink);
+      border-color: var(--selected);
+      box-shadow: 0 0 0 2px var(--accent), 0 5px 12px #59418f35;
+    }
+    .skill-chip[aria-pressed="true"]::after {
+      content: "✓";
+      width: auto;
+      height: auto;
+      background: none;
+      opacity: 1;
+      font-size: 10px;
+    }
+    .skill-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .skill-chip:active { transform: scale(.96); }
+    @media (hover: hover) and (pointer: fine) {
+      .skill-chip:hover, .theme-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 13px #6550a43b;
+        border-color: var(--accent);
+      }
+      .skill-chip:active, .theme-toggle:active { transform: scale(.96); }
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .identity:active { --lift: -1px; }
+      .skill-chip, .theme-toggle { min-height: 44px; }
+    }
+    .footer { border-top: 1px solid var(--line); color: var(--muted); }
+    .footer .micro { font-size: 9px; }
+    .footer-detail { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #8d78c6; }
+    /* Both faces share a grid cell so the card keeps a stable size while flipping. */
+    .flip-scene { perspective: 1600px; }
+    .flip-inner {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform .75s cubic-bezier(.22,.7,.22,1);
+    }
+    .flip-scene.is-flipped .flip-inner { transform: rotateY(180deg); }
+    .card-face {
+      grid-area: 1 / 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .front-face { transform: rotateY(0deg); }
+    .back-face { transform: rotateY(180deg); }
+    .workspace { flex: 1; }
+    .profile-heading {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 2vw, 22px);
+    }
+    .portrait {
+      flex: none;
+      width: clamp(78px, 10vw, 112px);
+      aspect-ratio: 4 / 5;
+      margin: 10px 0 0;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(145deg, var(--surface), var(--panel));
+      box-shadow: 0 6px 14px #51447d24;
+      overflow: hidden;
+    }
+    .portrait img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 32%;
+      border-radius: 19px;
+    }
+    .profile-heading h1 { min-width: 0; }
+    .flip-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--soft);
+      color: var(--accent);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, background-color .3s ease;
+    }
+    .flip-button svg { width: 17px; height: 17px; flex: none; }
+    .flip-button:focus-visible, .contact-link:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .connect-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: clamp(24px, 4vw, 48px);
+    }
+    .connect-content h2 {
+      margin: 0;
+      font: italic 400 clamp(38px, 5vw, 66px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.055em;
+      color: var(--accent);
+    }
+    .contact-list {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .contact-list li { grid-column: span 2; min-width: 0; }
+    .contact-list li:nth-child(n+4) { grid-column: span 3; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 100%;
+      min-height: 58px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--soft);
+      color: var(--ink);
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .contact-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: none;
+      border-radius: 11px;
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .contact-icon svg { width: 20px; height: 20px; }
+    .contact-text { min-width: 0; overflow-wrap: anywhere; }
+    .contact-text strong, .contact-text small { display: block; }
+    .contact-text strong { font-size: 14px; }
+    .contact-text small { color: var(--muted); font-size: 12px; }
+    @media (hover: hover) and (pointer: fine) {
+      .flip-button:hover, .contact-link:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        box-shadow: 0 5px 13px #6550a43b;
+      }
+    }
+    .flip-button:active, .contact-link:active { transform: scale(.98); }
+    /* Tablet, compact desktop and mobile layouts */
+    @media (min-width: 701px) and (max-width: 850px) {
+      body { padding: 20px; }
+      .workspace { gap: 20px; padding: 24px; }
+      h1 { font-size: clamp(46px, 6.7vw, 57px); }
+      .skills { padding: 0 10px 12px; }
+      .skill-list { gap: 5px; }
+      .skill-chip { padding-left: 3px; padding-right: 10px; font-size: 12px; }
+    }
+    @media (min-width: 701px) and (max-height: 680px) {
+      body { padding: 16px; }
+      .workspace { padding: 24px; gap: 24px; }
+      .topbar, .footer { padding-top: 9px; padding-bottom: 9px; }
+      h1 { font-size: clamp(46px, 6vw, 72px); }
+    }
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      .identity { border-radius: 22px; }
+      .topbar, .footer { padding: 10px 16px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px; }
+      h1 { font-size: clamp(42px, 11vw, 65px); margin: 10px 0 4px; }
+      h1 span { display: inline; }
+      .role { margin-top: 8px; }
+      .intro { margin: 7px 0 12px; font-size: 15px; }
+      .experience { padding: 9px; }
+      .art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+      .art-top { grid-column: 1 / -1; padding: 9px 12px 0; }
+      .artwork { grid-column: 1; grid-row: 2; }
+      .sculpture { margin: 0; }
+      .orbit-note { display: none; }
+      .skills { grid-column: 2; grid-row: 2; padding: 8px 10px 8px 0; }
+      .skill-list { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .skill-chip { padding: 6px 14px 6px 5px; font-size: 12px; min-height: 44px; }
+      .profile-heading { gap: 12px; }
+      .profile-heading h1 span { display: block; }
+      .portrait { border-radius: 19px; }
+      .portrait img { border-radius: 15px; }
+      .connect-content { padding: 18px; gap: 12px; }
+      .contact-list { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+      .contact-list li, .contact-list li:nth-child(n+4) { grid-column: auto; }
+      .contact-link { gap: 7px; padding: 8px; }
+      .contact-icon { width: 30px; height: 30px; }
+      .contact-icon svg { width: 17px; height: 17px; }
+      .contact-text small { font-size: 11px; }
+    }
+    @media (max-width: 360px) {
+      .workspace { padding: 12px; }
+      .footer .micro { letter-spacing: .07em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .identity, .identity:hover, .identity:active { transform: none; }
+      .sculpture { transform: none; }
+      .skill-chip:hover, .skill-chip:active, .theme-toggle:hover, .theme-toggle:active { transform: none; }
+      .flip-button:hover, .flip-button:active, .contact-link:hover, .contact-link:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="identity">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2 14.4 9.6 22 12 14.4 14.4 12 22 9.6 14.4 2 12 9.6 9.6Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="micro">Personal profile</span>
+      </div>
+      <button class="theme-toggle" type="button" aria-pressed="false">
+        <span class="switch" aria-hidden="true"></span><span>Dark mode</span>
+      </button>
+    </header>
+    <div class="flip-scene">
+      <div class="flip-inner">
+      <div class="card-face front-face">
+    <div class="workspace">
+      <section aria-labelledby="name">
+        <div class="location">
+          <svg width="16" height="18" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+            <path d="M17 9c0 5-7 11-7 11S3 14 3 9a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.7"/>
+            <circle cx="10" cy="9" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+          Mysuru, Karnataka, India
+        </div>
+        <div class="profile-heading">
+          <figure class="portrait">
+            <img src="profile.jpg" alt="Portrait of Shreya Sarjare" width="683" height="871">
+          </figure>
+          <h1 id="name">Shreya <span>Sarjare</span></h1>
+        </div>
+        <p class="role">Software Engineer</p>
+        <p class="intro">Building thoughtful digital experiences, one line of code at a time.</p>
+        <div class="experience">
+          <span class="briefcase" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="3" y="7" width="18" height="14" rx="3"/>
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12c5 4 13 4 18 0M12 13v3"/>
+            </svg>
+          </span>
+          <div>
+            <div class="micro">Experience</div>
+            <p>Previously a Software Engineering Intern at Deutsche Bank.</p>
+          </div>
+        </div>
+      </section>
+      <div class="art">
+        <div class="art-top">
+          <span class="micro">Creative workspace</span>
+          <span class="art-symbol" aria-hidden="true">✳</span>
+        </div>
+        <div class="artwork">
+        <svg class="sculpture" viewBox="0 0 400 310" role="img" aria-label="An abstract lavender orbital sculpture with a central S monogram">
+          <defs>
+            <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#f8eaff"/>
+              <stop offset=".22" stop-color="#aa92e9"/>
+              <stop offset=".44" stop-color="#6752a5"/>
+              <stop offset=".62" stop-color="#b6a9f3"/>
+              <stop offset=".82" stop-color="#e2d5ff"/>
+              <stop offset="1" stop-color="#8271c6"/>
+            </linearGradient>
+            <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#e8f3ff"/>
+              <stop offset=".3" stop-color="#a5c8f1"/>
+              <stop offset=".55" stop-color="#6884c0"/>
+              <stop offset=".76" stop-color="#a8b7ee"/>
+              <stop offset="1" stop-color="#e0e7ff"/>
+            </linearGradient>
+            <radialGradient id="pearl" cx=".3" cy=".22" r=".85">
+              <stop stop-color="#fff8ed"/>
+              <stop offset=".38" stop-color="#e8dfff"/>
+              <stop offset=".75" stop-color="#ad9de0"/>
+              <stop offset="1" stop-color="#7765af"/>
+            </radialGradient>
+            <filter id="depth" x="-35%" y="-50%" width="170%" height="200%">
+              <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#514276" flood-opacity=".3"/>
+            </filter>
+          </defs>
+          <g fill="none" stroke="#7767aa" opacity=".45" stroke-width="1">
+            <circle cx="200" cy="154" r="125" stroke-dasharray="2 5"/>
+            <circle cx="200" cy="154" r="142" stroke-dasharray="1 7"/>
+            <path d="M40 154h320M200 14v280" stroke-dasharray="3 6"/>
+          </g>
+          <g filter="url(#depth)" fill="none">
+            <ellipse cx="200" cy="154" rx="139" ry="54" transform="rotate(-32 200 154)" stroke="#7362a7" stroke-width="23"/>
+            <ellipse cx="200" cy="151" rx="139" ry="54" transform="rotate(-32 200 151)" stroke="url(#ribbon)" stroke-width="21"/>
+            <ellipse cx="200" cy="154" rx="129" ry="50" transform="rotate(39 200 154)" stroke="#6882b9" stroke-width="23"/>
+            <ellipse cx="200" cy="151" rx="129" ry="50" transform="rotate(39 200 151)" stroke="url(#blue)" stroke-width="21"/>
+            <circle cx="200" cy="154" r="48" fill="url(#pearl)" stroke="#f4eaff" stroke-width="1.5"/>
+            <text x="198" y="172" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="57" fill="#554382">S</text>
+          </g>
+          <g fill="#fff9ee" stroke="#8d7cbc" stroke-width=".8">
+            <path d="M65 57 68 67 78 70 68 73 65 83 62 73 52 70 62 67Z"/>
+            <path d="M337 220 339 226 345 228 339 230 337 236 335 230 329 228 335 226Z"/>
+            <circle cx="310" cy="48" r="3"/>
+            <circle cx="81" cy="236" r="3"/>
+          </g>
+        </svg>
+        <span class="orbit-note" aria-hidden="true">&lt;/&gt; studio</span>
+        </div>
+        <section class="skills" aria-labelledby="skills-heading">
+          <h2 class="micro" id="skills-heading">Technical skills</h2>
+          <ul class="skill-list">
+            <li><button class="skill-chip" type="button" aria-pressed="false">Java</button></li>
+            <li><button class="skill-chip" type="button" aria-pressed="false">React.js</button></li>
+            <li><button class="skill-chip" type="button" aria-pressed="false">C++</button></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <footer class="footer">
+      <span class="micro footer-detail"><span class="dot" aria-hidden="true"></span> Identity card</span>
+      <button class="flip-button to-connect" type="button">
+        Flip to connect
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h14l-3-3m5 11H6l3 3M18 8l-3 3M6 16l3-3"/>
+        </svg>
+      </button>
+    </footer>
+      </div>
+      <div class="card-face back-face" inert aria-hidden="true">
+        <section class="connect-content" aria-labelledby="connect-heading">
+          <h2 id="connect-heading">Let's connect</h2>
+          <ul class="contact-list">
+            <li>
+              <a class="contact-link" href="https://linkedin.com/in/shreyasarjare" target="_blank" rel="noopener noreferrer">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.4 9h3.2v12H3.4ZM9 9h3.1v1.6c.7-1.2 1.9-1.9 3.6-1.9 3.5 0 4.3 2.2 4.3 5.2V21h-3.3v-6.3c0-1.5-.1-3.2-2.1-3.2s-2.3 1.5-2.3 3.1V21H9Z"/></svg>
+                </span>
+                <span class="contact-text"><strong>LinkedIn</strong><small>Professional profile</small></span>
+              </a>
+            </li>
+            <li>
+              <a class="contact-link" href="https://github.com/sarjare" target="_blank" rel="noopener noreferrer">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.1.68-.22.68-.48v-1.85c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.1-1.46-1.1-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.85c.85 0 1.7.11 2.49.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.33 4.68-4.56 4.93.36.31.68.92.68 1.86V21c0 .26.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+                </span>
+                <span class="contact-text"><strong>GitHub</strong><small>Code &amp; projects</small></span>
+              </a>
+            </li>
+            <li>
+              <a class="contact-link" href="https://leetcode.com/u/sarjare" target="_blank" rel="noopener noreferrer">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 3-9 9a4 4 0 0 0 0 6l3 3a4 4 0 0 0 6 0l3-3M10 8l3-3a3 3 0 0 1 4 0l2 2M10 14h10"/></svg>
+                </span>
+                <span class="contact-text"><strong>LeetCode</strong><small>Problem solving</small></span>
+              </a>
+            </li>
+            <li>
+              <a class="contact-link" href="mailto:shreyasarjare08@gmail.com">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+                </span>
+                <span class="contact-text"><strong>Email</strong><small>shreyasarjare08@gmail.com</small></span>
+              </a>
+            </li>
+            <li>
+              <a class="contact-link" href="tel:+918305058491">
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 5c-1 1 0 5 4 10s9 7 10 5l3-4-5-3-2 3c-3-1-5-3-6-6l3-2Z"/></svg>
+                </span>
+                <span class="contact-text"><strong>Phone</strong><small>+91 8305058491</small></span>
+              </a>
+            </li>
+          </ul>
+        </section>
+        <footer class="footer">
+          <span class="micro footer-detail"><span class="dot" aria-hidden="true"></span> Contact card</span>
+          <button class="flip-button to-profile" type="button">
+            Back to profile
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
+          </button>
+        </footer>
+      </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const root = document.documentElement;
+    const toggle = document.querySelector('.theme-toggle');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    function setTheme(theme) {
+      const dark = theme === 'dark';
+      root.dataset.theme = dark ? 'dark' : 'light';
+      toggle.setAttribute('aria-pressed', String(dark));
+      themeColor.content = dark ? '#191822' : '#f3efe8';
+    }
+    setTheme(root.dataset.theme);
+    toggle.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      setTheme(theme);
+      try { localStorage.setItem('profile-theme', theme); } catch {}
+    });
+    const artwork = document.querySelector('.artwork');
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const card = document.querySelector('.identity');
+    const scene = document.querySelector('.flip-scene');
+    const front = document.querySelector('.front-face');
+    const back = document.querySelector('.back-face');
+    const toConnect = document.querySelector('.to-connect');
+    const toProfile = document.querySelector('.to-profile');
+    function showFace(showBack) {
+      resetTilt();
+      scene.classList.toggle('is-flipped', showBack);
+      const incoming = showBack ? back : front;
+      const outgoing = showBack ? front : back;
+      incoming.inert = false;
+      incoming.removeAttribute('aria-hidden');
+      (showBack ? toProfile : toConnect).focus({ preventScroll: true });
+      outgoing.inert = true;
+      outgoing.setAttribute('aria-hidden', 'true');
+    }
+    toConnect.addEventListener('click', () => showFace(true));
+    toProfile.addEventListener('click', () => showFace(false));
+    const hoverPreference = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let tiltFrame = 0;
+    let pointerPosition;
+    let cardBounds;
+    let artworkBounds;
+    function resetTilt() {
+      if (tiltFrame) cancelAnimationFrame(tiltFrame);
+      tiltFrame = 0;
+      pointerPosition = null;
+      cardBounds = null;
+      artworkBounds = null;
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+      artwork.style.removeProperty('--shift-x');
+      artwork.style.removeProperty('--shift-y');
+    }
+    card.addEventListener('pointerenter', event => {
+      if (scene.classList.contains('is-flipped') || event.pointerType !== 'mouse' ||
+          !hoverPreference.matches || motionPreference.matches) return;
+      cardBounds = card.getBoundingClientRect();
+      artworkBounds = artwork.getBoundingClientRect();
+    });
+    card.addEventListener('pointermove', event => {
+      if (scene.classList.contains('is-flipped') || event.pointerType !== 'mouse' ||
+          !hoverPreference.matches || motionPreference.matches) return;
+      if (!cardBounds || !artworkBounds) {
+        cardBounds = card.getBoundingClientRect();
+        artworkBounds = artwork.getBoundingClientRect();
+      }
+      pointerPosition = { x: event.clientX, y: event.clientY };
+      if (tiltFrame) return;
+      tiltFrame = requestAnimationFrame(() => {
+        tiltFrame = 0;
+        if (!pointerPosition) return;
+        const bounds = cardBounds;
+        if (!bounds || !artworkBounds || !bounds.width || !bounds.height) return;
+        const x = Math.max(-0.5, Math.min(0.5, (pointerPosition.x - bounds.left) / bounds.width - 0.5));
+        const y = Math.max(-0.5, Math.min(0.5, (pointerPosition.y - bounds.top) / bounds.height - 0.5));
+        card.style.setProperty('--tilt-x', (-y * 4) + 'deg');
+        card.style.setProperty('--tilt-y', (x * 4) + 'deg');
+        const art = artworkBounds;
+        const overArt = pointerPosition.x >= art.left && pointerPosition.x <= art.right &&
+          pointerPosition.y >= art.top && pointerPosition.y <= art.bottom;
+        if (overArt && art.width && art.height) {
+          artwork.style.setProperty('--shift-x', ((pointerPosition.x - art.left) / art.width - 0.5) * 12 + 'px');
+          artwork.style.setProperty('--shift-y', ((pointerPosition.y - art.top) / art.height - 0.5) * 12 + 'px');
+        } else {
+          artwork.style.removeProperty('--shift-x');
+          artwork.style.removeProperty('--shift-y');
+        }
+      });
+    });
+    card.addEventListener('pointerleave', resetTilt);
+    card.addEventListener('pointercancel', resetTilt);
+    motionPreference.addEventListener('change', resetTilt);
+    hoverPreference.addEventListener('change', resetTilt);
+    window.addEventListener('resize', resetTilt);
+    window.addEventListener('scroll', resetTilt, { passive: true });
+    const chips = [...document.querySelectorAll('.skill-chip')];
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const select = chip.getAttribute('aria-pressed') !== 'true';
+        chips.forEach(item => item.setAttribute('aria-pressed', String(item === chip && select)));
+      });
+    });
+  </script>
+</body>
+</html>
